@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHMANI TECH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --panel: rgba(255, 255, 255, .05);
+            --text: #e8e9ee;
+            --muted: #a7a9b6;
+            --accent: #c0182a;
+            --accent2: #ff3b53;
+            --radius: 20px;
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+        body {
+            margin: 0; font-family: 'Inter', sans-serif; color: var(--text);
+            background: radial-gradient(circle at top left, rgba(192, 24, 42, .15), transparent), var(--bg);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        
+        header {
+            position: sticky; top: 0; z-index: 100; background: rgba(11, 12, 16, 0.95);
+            backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 15px 0;
+        }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; font-weight: 900; cursor: pointer; }
+        .brand img { height: 40px; filter: brightness(0) invert(1); }
+
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; transition: 0.3s; }
+        nav a:hover { color: white; }
+
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; padding: 40px 0; }
+        .card { background: var(--panel); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius); padding: 30px; }
+        
+        .img-container { background: #000; border-radius: 15px; margin-bottom: 20px; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #222; position: relative; }
+        .img-container img { max-width: 80%; max-height: 200px; object-fit: contain; }
+
+        .thumb-nav { display: flex; gap: 8px; margin-top: 15px; }
+        .t-node { width: 45px; height: 45px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; opacity: 0.5; overflow: hidden; background: #111; }
+        .t-node.active { border-color: var(--accent2); opacity: 1; }
+        .t-node img { width: 100%; height: 100%; object-fit: cover; }
+
+        .price { font-size: 24px; font-weight: 900; color: var(--accent2); margin-bottom: 15px; }
+        .btn { display: inline-block; padding: 14px 20px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; text-align: center; width: 100%; text-transform: uppercase; transition: 0.3s; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 1px solid #444; color: var(--muted); margin-top: 10px; }
+
+        /* AVIS CARROUSEL */
+        .avis-wrapper { position: relative; overflow: hidden; padding: 20px 0; }
+        .avis-container { display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); gap: 20px; }
+        .avis-item { min-width: 320px; background: var(--panel); padding: 25px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; }
+        .stars { color: #f1c40f; margin-bottom: 10px; }
+        .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; z-index: 10; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+        .arrow-left { left: 0; } .arrow-right { right: 0; }
+
+        /* BLOG & SAV */
+        .section-title { font-size: 32px; font-weight: 900; margin-bottom: 30px; }
+        .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .blog-post { background: var(--panel); padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .sav-box { background: linear-gradient(135deg, rgba(192, 24, 42, 0.1), transparent); border: 1px solid rgba(255,255,255,0.1); padding: 40px; border-radius: var(--radius); text-align: center; }
+
+        /* CHECKOUT */
+        #checkout-ui { display: none; padding: 60px 0; }
+        .pay-option { display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid #333; margin-bottom: 15px; cursor: pointer; }
+        .pay-option input[type="radio"] { width: 20px; height: 20px; accent-color: var(--accent2); }
+        input[type="text"] { width: 100%; padding: 15px; background: #000; border: 1px solid #333; color: white; border-radius: 12px; margin-bottom: 10px; font-family: monospace; outline: none; }
+        .error-hint { color: var(--accent2); font-size: 12px; margin-bottom: 15px; display: none; }
+
+        /* MODALES ET CART */
+        .modal-qty { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 400; }
+        .qty-box { background: #1a1b1e; padding: 35px; border-radius: 25px; border: 1px solid var(--accent); text-align: center; width: 320px; }
+        
+        /* FIX BOUTONS + - */
+        .btn-qty { 
+            width: 45px; height: 45px; background: #333; color: white; border-radius: 50%; 
+            font-size: 24px; display: flex; align-items: center; justify-content: center; 
+            border: none; cursor: pointer; transition: 0.2s;
+        }
+        .btn-qty:hover { background: #444; }
+
+        .cart-sidebar { position: fixed; top: 0; right: -400px; width: 400px; height: 100%; background: #111; border-left: 2px solid var(--accent); z-index: 300; padding: 40px; transition: 0.4s; overflow-y: auto; }
+        .cart-sidebar.open { right: 0; }
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; z-index: 250; }
+
+        section { padding: 60px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+        .loader { width: 45px; height: 45px; border: 5px solid #222; border-top: 5px solid var(--accent2); border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .fail-icon { font-size: 80px; color: var(--accent2); margin-bottom: 10px; line-height: 1; }
+    </style>
+</head>
+<body>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<div class="modal-qty" id="modalQty">
+    <div class="qty-box">
+        <h3 id="qty-title">Quantité</h3>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 25px; margin: 25px 0;">
+            <button class="btn-qty" onclick="changeQty(-1)"><span>-</span></button>
+            <span style="font-size:32px; font-weight:900;" id="current-qty">1</span>
+            <button class="btn-qty" onclick="changeQty(1)"><span>+</span></button>
+        </div>
+        <button class="btn btn-primary" onclick="confirmAdd()">Valider</button>
+        <button class="btn btn-outline" onclick="closeQty()">Annuler</button>
+    </div>
+</div>
+
+<header>
+    <div class="container nav-inner">
+        <div class="brand" onclick="resetView()"><img src="logo.png"> <span>RAHMANI TECH</span></div>
+        <nav>
+            <a href="#blog">BLOG</a>
+            <a href="#avis">AVIS</a>
+            <a href="#sav">S.A.V</a>
+            <button class="btn-primary" style="width:auto; padding: 10px 20px;" onclick="toggleCart()">PANIER (<span id="cart-count">0</span>)</button>
+        </nav>
+    </div>
+</header>
+
+<div class="cart-sidebar" id="cartSidebar">
+    <h2 style="margin-top:0">Mon Panier</h2>
+    <div id="cart-items-list">Panier vide.</div>
+    <div id="cart-summary" style="display:none; margin-top:20px; border-top:1px solid #333; padding-top:20px;">
+        <div style="display:flex; justify-content:space-between; font-weight:900;"><span>TOTAL :</span><span id="sum-display">0 €</span></div>
+        <button class="btn btn-primary" style="margin-top:25px;" onclick="goCheckout()">PASSER AU PAIEMENT</button>
+    </div>
+    <button onclick="closeCart()" style="background:none; border:none; color:var(--muted); width:100%; margin-top:30px; cursor:pointer;">Retour</button>
+</div>
+
+<main class="container">
+    <div id="store-ui">
+        <h1 style="text-align: center; margin-top: 50px;">Catalogue Rahmani</h1>
+        <div class="products-grid">
+            <div class="card">
+                <div class="img-container">
+                    <img id="img-casque" src="casque-1.png">
+                    <div class="thumb-nav">
+                        <div class="t-node active" onclick="swapImg('img-casque', 'casque-1.png', this)"><img src="casque-1.png"></div>
+                        <div class="t-node" onclick="swapImg('img-casque', 'casque-2.png', this)"><img src="casque-2.png"></div>
+                    </div>
+                </div>
+                <h2>Casque Rahmani Black</h2>
+                <div class="price">149.00 €</div>
+                <button class="btn btn-primary" onclick="openQtyPopup('Casque Rahmani Black', 149)">Ajouter au panier</button>
+            </div>
+            <div class="card">
+                <div class="img-container">
+                    <img id="img-pods" src="rahmanipods-1.png">
+                    <div class="thumb-nav">
+                        <div class="t-node active" onclick="swapImg('img-pods', 'rahmanipods-1.png', this)"><img src="rahmanipods-1.png"></div>
+                        <div class="t-node" onclick="swapImg('img-pods', 'rahmanipods-2.png', this)"><img src="rahmanipods-2.png"></div>
+                    </div>
+                </div>
+                <h2>Rahmanipods Pro</h2>
+                <div class="price">200.00 €</div>
+                <button class="btn btn-primary" onclick="openQtyPopup('Rahmanipods Pro', 200)">Ajouter au panier</button>
+            </div>
+        </div>
+
+        <section id="blog">
+            <h2 class="section-title">Le Blog Tech</h2>
+            <div class="blog-grid">
+                <div class="blog-post"><h3>La puce R1</h3><p>Une révolution sonore signée Rahmani.</p></div>
+                <div class="blog-post"><h3>Design Futuriste</h3><p>Pourquoi l'acier brossé change tout.</p></div>
+            </div>
+        </section>
+
+        <section id="avis">
+            <h2 class="section-title">Avis Clients (10)</h2>
+            <div class="avis-wrapper">
+                <button class="nav-arrow arrow-left" onclick="moveAvis(-1)">❮</button>
+                <div class="avis-container" id="avisSlider">
+                    <div class="avis-item"><div class="stars">★★★★★</div><p>"Qualité studio incroyable !"</p><small>- Thomas M.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★☆</div><p>"Design très épuré et moderne."</p><small>- Sarah K.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★★</div><p>"Le meilleur casque de 2026."</p><small>- Léa D.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★★</div><p>"Confortable même après 5h."</p><small>- Marc A.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★☆</div><p>"La réduction de bruit est folle."</p><small>- Julie P.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★★</div><p>"Un son pur, sans distorsion."</p><small>- Kevin L.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★☆</div><p>"Packaging très premium."</p><small>- Amélie R.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★★</div><p>"Enfin des écouteurs qui tiennent."</p><small>- Nathan B.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★★</div><p>"Service client au top !"</p><small>- Sofia W.</small></div>
+                    <div class="avis-item"><div class="stars">★★★★☆</div><p>"Rapport qualité/prix imbattable."</p><small>- Yanis G.</small></div>
+                </div>
+                <button class="nav-arrow arrow-right" onclick="moveAvis(1)">❯</button>
+            </div>
+        </section>
+
+        <section id="sav">
+            <div class="sav-box">
+                <h2>S.A.V Rahmani</h2>
+                <p>Support technique disponible : sav@rahmanitech.com</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="checkout-ui">
+        <div style="max-width: 500px; margin: 0 auto; background: var(--panel); padding: 40px; border-radius: 20px; border: 1px solid var(--accent);">
+            <h2 style="text-align:center; margin-bottom:30px;">Paiement</h2>
+            <div class="pay-option" onclick="selectPay('cb')">
+                <input type="radio" name="paymethod" id="cb" checked>
+                <label for="cb">💳 Carte Bancaire</label>
+            </div>
+            <div id="fields-cb">
+                <input type="text" id="card-num" placeholder="XXXX XXXX XXXX XXXX" maxlength="19">
+                <div id="err-num" class="error-hint">Numéro incomplet</div>
+                <div style="display:flex; gap:10px;">
+                    <div style="flex:1">
+                        <input type="text" id="card-exp" placeholder="MM/AA" maxlength="5">
+                        <div id="err-exp" class="error-hint">Date invalide</div>
+                    </div>
+                    <div style="flex:1">
+                        <input type="text" id="card-cvc" placeholder="CVC" maxlength="3">
+                        <div id="err-cvc" class="error-hint">CVC requis</div>
+                    </div>
+                </div>
+            </div>
+            <div class="pay-option" onclick="selectPay('paypal')">
+                <input type="radio" name="paymethod" id="paypal">
+                <label for="paypal">💙 PayPal</label>
+            </div>
+            <button class="btn btn-primary" onclick="validateAndPay()" style="margin-top:20px;">VALIDER (<span id="pay-total">0</span> €)</button>
+            <button class="btn btn-outline" onclick="resetView()">Annuler</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    let basket = {};
+    let currentItem = { name: '', price: 0, qty: 1 };
+    let avisIndex = 0;
+    let totalBasket = 0;
+
+    // --- LOGIQUE CB ---
+    document.getElementById('card-num').addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '').match(/.{1,4}/g);
+        e.target.value = v ? v.join(' ') : '';
+        document.getElementById('err-num').style.display = 'none';
+    });
+
+    document.getElementById('card-exp').addEventListener('input', (e) => {
+        let v = e.target.value.replace(/\D/g, '');
+        e.target.value = v.length >= 2 ? v.slice(0,2) + '/' + v.slice(2,4) : v;
+        document.getElementById('err-exp').style.display = 'none';
+    });
+
+    function validateAndPay() {
+        if (document.getElementById('paypal').checked) { executeFinalFlow(true); return; }
+        const num = document.getElementById('card-num').value.replace(/\s/g, '');
+        const expStr = document.getElementById('card-exp').value;
+        const cvc = document.getElementById('card-cvc').value;
+        
+        if (num.length < 16) { document.getElementById('err-num').style.display = 'block'; return; }
+        if (expStr.length < 5) { document.getElementById('err-exp').style.display = 'block'; return; }
+        if (cvc.length < 3) { document.getElementById('err-cvc').style.display = 'block'; return; }
+
+        const [m, y] = expStr.split('/').map(n => parseInt(n));
+        if (y < 26 || (y === 26 && m < 3)) { executeFinalFlow(false, "Carte Expirée"); return; }
+        
+        // --- LOGIQUE RISQUE MONTANT ---
+        if (totalBasket > 1000) {
+            // Gros montant insolite : 80% de chance de refus
+            const isRefused = Math.random() < 0.80;
+            executeFinalFlow(!isRefused, isRefused ? "Action inhabituelle : Plafond dépassé ou suspicion de fraude." : "");
+        } else {
+            // Montant normal : 20% de refus
+            const isSoldOut = Math.random() < 0.20;
+            executeFinalFlow(!isSoldOut, isSoldOut ? "Solde Insuffisant" : "Erreur technique");
+        }
+    }
+
+    function executeFinalFlow(success, reason) {
+        const side = document.getElementById('cartSidebar');
+        document.getElementById('cartOverlay').style.display = 'block';
+        
+        // Temps de traitement plus long pour les gros montants
+        let waitTime = (totalBasket > 1000) ? 3500 : 2000;
+        let loaderText = (totalBasket > 1000) ? "Analyse de sécurité en cours..." : "Traitement...";
+
+        side.innerHTML = `<div style="text-align:center; padding-top:150px;"><h3>${loaderText}</h3><div class="loader"></div></div>`;
+        side.classList.add('open');
+
+        setTimeout(() => {
+            if (success) {
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                side.innerHTML = `<div style="text-align:center; padding-top:150px;"><h2 style="color:#2ecc71">ACCEPTÉ</h2><p>Commande validée.</p><br><button class="btn btn-primary" onclick="location.reload()">TERMINER</button></div>`;
+            } else {
+                side.innerHTML = `<div style="text-align:center; padding-top:150px;"><div class="fail-icon">✖</div><h2 style="color:var(--accent2)">Refusé</h2><p>${reason}</p><button class="btn btn-outline" onclick="closeCart()">REESSAYER</button></div>`;
+            }
+        }, waitTime);
+    }
+
+    // --- CARROUSEL INFINI ---
+    function moveAvis(dir) {
+        const slider = document.getElementById('avisSlider');
+        const items = document.querySelectorAll('.avis-item');
+        const gap = 20; 
+        const itemWidth = items[0].offsetWidth + gap;
+        avisIndex += dir;
+        if (avisIndex >= items.length) avisIndex = 0;
+        else if (avisIndex < 0) avisIndex = items.length - 1;
+        slider.style.transform = `translateX(-${avisIndex * itemWidth}px)`;
+    }
+
+    // --- AUTRES FONCTIONS ---
+    function swapImg(id, src, el) {
+        document.getElementById(id).src = src;
+        el.parentElement.querySelectorAll('.t-node').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+    }
+    function openQtyPopup(n, p) { currentItem = { name:n, price:p, qty:1 }; document.getElementById('current-qty').innerText="1"; document.getElementById('modalQty').style.display='flex'; }
+    function changeQty(v) { currentItem.qty = Math.max(1, currentItem.qty+v); document.getElementById('current-qty').innerText=currentItem.qty; }
+    function closeQty() { document.getElementById('modalQty').style.display='none'; }
+    function confirmAdd() {
+        if(basket[currentItem.name]) basket[currentItem.name].qty += currentItem.qty;
+        else basket[currentItem.name] = { price: currentItem.price, qty: currentItem.qty };
+        closeQty(); updateUI(); toggleCart();
+    }
+    function updateUI() {
+        let c=0; for(let k in basket) c+=basket[k].qty; document.getElementById('cart-count').innerText=c;
+    }
+    function toggleCart() { document.getElementById('cartSidebar').classList.add('open'); document.getElementById('cartOverlay').style.display='block'; renderList(); }
+    function closeCart() { document.getElementById('cartSidebar').classList.remove('open'); document.getElementById('cartOverlay').style.display='none'; }
+    function renderList() {
+        totalBasket=0; let h=""; for(let n in basket) { let s=basket[n].price*basket[n].qty; totalBasket+=s; h+=`<div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>${n} (x${basket[n].qty})</span><span>${s}€</span></div>`; }
+        document.getElementById('cart-items-list').innerHTML = h || "Panier vide.";
+        document.getElementById('cart-summary').style.display = totalBasket>0 ? 'block':'none';
+        document.getElementById('sum-display').innerText = totalBasket+" €";
+        document.getElementById('pay-total').innerText = totalBasket;
+    }
+    function goCheckout() { closeCart(); document.getElementById('store-ui').style.display='none'; document.getElementById('checkout-ui').style.display='block'; }
+    function resetView() { document.getElementById('checkout-ui').style.display='none'; document.getElementById('store-ui').style.display='block'; }
+    function selectPay(t) { 
+        document.getElementById(t).checked=true;
+        document.getElementById('fields-cb').style.opacity = (t === 'cb') ? '1' : '0.3';
+    }
+</script>
+</body>
+</html>
